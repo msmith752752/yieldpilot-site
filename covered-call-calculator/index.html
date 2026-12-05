@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Covered Call Calculator – Premium, Return & Breakeven | Yield Pilot</title>
+  <meta name="description" content="Free covered call calculator. Enter stock price, strike, premium and days to expiration to see premium income, annualized return, breakeven, and return if called away." />
+  <link rel="canonical" href="https://msmith752752.github.io/yieldpilot-site/covered-call-calculator/" />
+  <meta property="og:title" content="Free Covered Call Calculator | Yield Pilot" />
+  <meta property="og:description" content="Premium income, annualized return, breakeven and if-called return in seconds." />
+  <meta property="og:image" content="https://msmith752752.github.io/yieldpilot-site/icon.png" />
+  <link rel="icon" href="../icon.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "How is covered call return calculated?",
+       "acceptedAnswer": {"@type": "Answer", "text": "The static return is the premium divided by the stock price. To annualize it, multiply by 365 and divide by the days until expiration."}},
+      {"@type": "Question", "name": "What is the breakeven on a covered call?",
+       "acceptedAnswer": {"@type": "Answer", "text": "Breakeven is your cost per share minus the premium you collected per share. The stock can fall to that price before the position loses money."}},
+      {"@type": "Question", "name": "What happens if my shares are called away?",
+       "acceptedAnswer": {"@type": "Answer", "text": "If the stock is above the strike at expiration you will likely be assigned and sell at the strike. Your profit is the strike minus your cost basis, plus the premium."}},
+      {"@type": "Question", "name": "How many shares do I need to sell a covered call?",
+       "acceptedAnswer": {"@type": "Answer", "text": "One options contract covers 100 shares, so you need at least 100 shares for each call you sell."}}
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #07111f; --panel: #0f1b2d; --text: #f8fafc; --muted: #94a3b8;
+      --accent: #38bdf8; --good: #22c55e; --warn: #f59e0b;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--text); line-height: 1.6;
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.18), transparent 35%),
+                  radial-gradient(circle at top right, rgba(34,197,94,0.12), transparent 30%), var(--bg);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    .container { width: min(1000px, 92%); margin: 0 auto; }
+    nav { padding: 20px 0; border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; color: var(--text); }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; }
+    h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; margin: 40px 0 12px; letter-spacing: -1px; }
+    .lead { color: var(--muted); font-size: 18px; margin: 0 0 28px; }
+    .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .card { background: rgba(15,27,45,0.86); border: 1px solid var(--border); border-radius: 20px; padding: 24px; }
+    label { display: block; font-size: 14px; color: var(--muted); margin: 0 0 6px; }
+    .field { margin-bottom: 16px; }
+    input {
+      width: 100%; padding: 12px 14px; font-size: 17px; color: var(--text);
+      background: #050b14; border: 1px solid var(--border); border-radius: 12px;
+    }
+    input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .result { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .result:last-child { border-bottom: none; }
+    .result span { color: var(--muted); }
+    .result strong { font-size: 20px; }
+    .big { font-size: 34px !important; color: var(--good); }
+    .note { font-size: 14px; color: var(--muted); margin-top: 12px; }
+    .warn { color: var(--warn); }
+    .cta {
+      margin: 36px 0; padding: 28px; border-radius: 20px; border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(56,189,248,0.15), rgba(34,197,94,0.10));
+      display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    }
+    .cta h2 { margin: 0 0 6px; font-size: 24px; }
+    .cta p { margin: 0; color: var(--muted); }
+    .button { display: inline-block; padding: 13px 20px; border-radius: 12px; font-weight: 700;
+              background: linear-gradient(135deg, var(--accent), #2563eb); color: white; }
+    .faq h2 { font-size: 28px; }
+    .faq h3 { margin: 22px 0 6px; font-size: 18px; }
+    .faq p { color: var(--muted); margin: 0; }
+    footer { border-top: 1px solid var(--border); margin-top: 48px; padding: 24px 0; color: var(--muted); font-size: 13px; }
+    @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a class="brand" href="../"><img src="../icon.png" alt="Yield Pilot app icon"><span>Yield Pilot</span></a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Covered Call Calculator</h1>
+    <p class="lead">Enter your position and the call you're considering. See your premium income, annualized return, breakeven and what you'd make if the shares are called away.</p>
+
+    <div class="layout">
+      <form class="card" id="calc" onsubmit="return false" aria-label="Covered call inputs">
+        <div class="row">
+          <div class="field">
+            <label for="price">Stock price ($)</label>
+            <input id="price" type="number" inputmode="decimal" step="0.01" min="0" value="190.00">
+          </div>
+          <div class="field">
+            <label for="shares">Shares owned</label>
+            <input id="shares" type="number" inputmode="numeric" step="1" min="0" value="100">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="strike">Strike price ($)</label>
+            <input id="strike" type="number" inputmode="decimal" step="0.5" min="0" value="200.00">
+          </div>
+          <div class="field">
+            <label for="premium">Premium per share ($)</label>
+            <input id="premium" type="number" inputmode="decimal" step="0.01" min="0" value="2.40">
+            <div class="hint">Use the bid, or the midpoint of bid/ask</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="dte">Days to expiration</label>
+            <input id="dte" type="number" inputmode="numeric" step="1" min="1" value="30">
+          </div>
+          <div class="field">
+            <label for="basis">Your cost per share ($)</label>
+            <input id="basis" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Optional">
+            <div class="hint">Leave blank to use the stock price</div>
+          </div>
+        </div>
+      </form>
+
+      <section class="card" aria-live="polite" aria-label="Results">
+        <div class="result"><span>Premium income</span><strong class="big" id="r-income">–</strong></div>
+        <div class="result"><span>Contracts</span><strong id="r-contracts">–</strong></div>
+        <div class="result"><span>Return on stock value</span><strong id="r-return">–</strong></div>
+        <div class="result"><span>Annualized return</span><strong id="r-annual">–</strong></div>
+        <div class="result"><span>Breakeven price</span><strong id="r-breakeven">–</strong></div>
+        <div class="result"><span>Upside to strike</span><strong id="r-upside">–</strong></div>
+        <div class="result"><span>Total profit if called away</span><strong id="r-called">–</strong></div>
+        <p class="note" id="r-note"></p>
+      </section>
+    </div>
+
+    <div class="cta">
+      <div>
+        <h2>Don't know which strike to pick?</h2>
+        <p>Yield Pilot scans the live options chain for any ticker and scores every covered call setup by income, risk and liquidity. Free on iPhone.</p>
+      </div>
+      <a class="button" href="https://apps.apple.com/us/app/yield-pilot/id6765690764">Get Yield Pilot</a>
+    </div>
+
+    <section class="faq">
+      <h2>How the covered call math works</h2>
+      <h3>How is covered call return calculated?</h3>
+      <p>The static return is the premium divided by the stock price. To annualize it, multiply by 365 and divide by the days until expiration. A $2.40 premium on a $190 stock over 30 days is 1.26%, or about 15.4% annualized.</p>
+      <h3>What is the breakeven on a covered call?</h3>
+      <p>Breakeven is your cost per share minus the premium you collected per share. The stock can fall to that price before the position loses money.</p>
+      <h3>What happens if my shares are called away?</h3>
+      <p>If the stock is above the strike at expiration you will likely be assigned and sell at the strike. Your profit is the strike minus your cost basis, plus the premium. If your cost basis is above the strike, assignment would lock in a loss on the shares.</p>
+      <h3>How many shares do I need to sell a covered call?</h3>
+      <p>One options contract covers 100 shares, so you need at least 100 shares for each call you sell.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      For educational and informational purposes only. Not investment advice. Options involve risk and are not suitable for all investors. Results ignore commissions, fees, dividends and taxes.
+      <br>© 2026 Yield Pilot · <a href="../#privacy">Privacy</a> · <a href="../#support">Support</a>
+    </div>
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const usd = (n) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+    const pct = (n) => (n * 100).toFixed(2) + "%";
+    const num = (id) => parseFloat($(id).value);
+
+    function calc() {
+      const price = num("price"), strike = num("strike"), premium = num("premium");
+      const dte = num("dte"), shares = Math.max(0, Math.floor(num("shares") || 0));
+      const basisInput = num("basis");
+      const basis = isFinite(basisInput) && basisInput > 0 ? basisInput : price;
+      const ids = ["r-income","r-contracts","r-return","r-annual","r-breakeven","r-upside","r-called"];
+
+      if (!(price > 0) || !(strike > 0) || !(premium >= 0) || !(dte > 0)) {
+        ids.forEach((i) => ($(i).textContent = "–"));
+        $("r-note").textContent = "Enter a stock price, strike, premium and days to expiration.";
+        return;
+      }
+
+      const contracts = Math.floor(shares / 100);
+      const covered = contracts * 100;
+      const staticReturn = premium / price;
+      const annual = staticReturn * 365 / dte;
+      const breakeven = basis - premium;
+      const upside = (strike - price) / price;
+      const calledProfit = (strike - basis + premium) * covered;
+
+      $("r-income").textContent = usd(premium * covered);
+      $("r-contracts").textContent = contracts;
+      $("r-return").textContent = pct(staticReturn);
+      $("r-annual").textContent = pct(annual);
+      $("r-breakeven").textContent = usd(breakeven);
+      $("r-upside").textContent = pct(upside);
+      $("r-called").textContent = usd(calledProfit);
+
+      const notes = [];
+      if (contracts === 0) notes.push("You need at least 100 shares to sell one covered call. Results are shown per share.");
+      if (strike < price) notes.push("This strike is below the current price (in the money), so assignment is likely.");
+      if (strike < basis) notes.push("This strike is below your cost per share: if assigned, you'd sell the shares at a loss before premium.");
+      $("r-note").innerHTML = notes.map((n) => '<span class="warn">' + n + "</span>").join("<br>");
+
+      if (contracts === 0) {
+        $("r-income").textContent = usd(premium) + " / sh";
+        $("r-called").textContent = usd(strike - basis + premium) + " / sh";
+      }
+    }
+
+    document.querySelectorAll("#calc input").forEach((el) => el.addEventListener("input", calc));
+    calc();
+  </script>
+</body>
+</html>
